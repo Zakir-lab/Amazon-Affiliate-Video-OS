@@ -3,7 +3,8 @@ name: Import Ticket 70
 on:
   push:
     paths:
-      - affiliate-video-os-ticket70-github-ready.zip
+      - .github/workflows/import-ticket70.yml
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -14,17 +15,22 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Unpack Ticket 70 into repository root
+      - name: Reassemble and unpack Ticket 70
         shell: bash
         run: |
           set -euo pipefail
-          rm -rf /tmp/ticket70
-          mkdir -p /tmp/ticket70
-          unzip -q affiliate-video-os-ticket70-github-ready.zip -d /tmp/ticket70
-          test -d /tmp/ticket70/ghready
-          cp -a /tmp/ticket70/ghready/. ./
-          rm -f affiliate-video-os-ticket70-github-ready.zip
+          test -f .ticket70/part01.b64
+          test -f .ticket70/part02.b64
+          test -f .ticket70/part03.b64
+          test -f .ticket70/part04.b64
+          cat .ticket70/part01.b64 .ticket70/part02.b64 .ticket70/part03.b64 .ticket70/part04.b64 \
+            | base64 --decode > /tmp/ticket70-source.tar.xz
+          xz -t /tmp/ticket70-source.tar.xz
+          tar -xJf /tmp/ticket70-source.tar.xz -C .
+          rm -rf .ticket70
 
       - name: Commit imported project
         shell: bash
