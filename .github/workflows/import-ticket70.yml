@@ -1,0 +1,41 @@
+name: Import Ticket 70
+
+on:
+  push:
+    paths:
+      - affiliate-video-os-ticket70-github-ready.zip
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Unpack Ticket 70 into repository root
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/ticket70
+          mkdir -p /tmp/ticket70
+          unzip -q affiliate-video-os-ticket70-github-ready.zip -d /tmp/ticket70
+          test -d /tmp/ticket70/ghready
+          cp -a /tmp/ticket70/ghready/. ./
+          rm -f affiliate-video-os-ticket70-github-ready.zip
+
+      - name: Commit imported project
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing to commit"
+            exit 0
+          fi
+          git commit -m "Import Ticket 70 application source"
+          git push
