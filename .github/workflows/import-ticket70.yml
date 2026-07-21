@@ -1,9 +1,8 @@
 name: Import Ticket 70
 
 on:
-  push:
-    paths:
-      - .github/workflows/import-ticket70.yml
+  issues:
+    types: [opened]
   workflow_dispatch:
 
 permissions:
@@ -11,6 +10,7 @@ permissions:
 
 jobs:
   import:
+    if: github.event_name == 'workflow_dispatch' || github.event.issue.title == 'Import Ticket 70'
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
